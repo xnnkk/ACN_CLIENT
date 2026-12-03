@@ -4,76 +4,236 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ACN</title>
-  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><rect width='36' height='36' rx='10' fill='%233964FE'/><text x='18' y='25' text-anchor='middle' font-size='19' font-weight='600' fill='%23FFFFFF' font-family='sans-serif'>A</text></svg>" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <style>
     :root {
-      --bg: #1a1a22;
-      --text-title: #ffffff;
-      --text-dim: #71717a;
-      --text-body: #a1a1aa;
-      --accent: #7dd3fc;
-      --accent-2: #a78bfa;
-      --accent-dim: rgba(125,211,252,0.12);
-      --danger: #fca5a5;
-      --success: #86efac;
-      --warn: #fbbf24;
-      --card-bg: rgba(255,255,255,0.03);
-      --card-border: rgba(255,255,255,0.06);
-      --card-disabled-bg: rgba(255,255,255,0.015);
-      --card-disabled-border: rgba(255,255,255,0.04);
+      /* —— 底色层（personal-site DeepSeek neutral-bluish） —— */
+      --bg-base: #151517;
+      --bg-layer-1: #232324;
+      --bg-layer-2: #2c2c2e;
+      --bg-layer-3: #353638;
+      --bg-elevated: #353638;
+      /* —— 描边 —— */
+      --border-l1: rgba(255,255,255,0.06);
+      --border-l2: rgba(255,255,255,0.12);
+      --border-l3: rgba(255,255,255,0.16);
+      --border-l4: rgba(255,255,255,0.20);
+      /* —— 文字阶 —— */
+      --text-primary: #f9fafb;
+      --text-secondary: #cfd3d6;
+      --text-tertiary: #81858c;
+      --text-caption: #61666b;
+      /* —— 品牌蓝 —— */
+      --accent: #3964fe;
+      --accent-hover: #5686fe;
+      --accent-active: #679efe;
+      --accent-weak: rgba(57,100,254,0.16);
+      /* —— 状态色 —— */
+      --success: #22c55e;
+      --danger: #f25a5a;
+      --warning: #f59e0b;
+      /* —— 圆角 —— */
+      --radius-xs: 6px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      /* —— 字体 / 动效 / 阴影 —— */
+      --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --ds-fast: 120ms;
+      --ds-ease: cubic-bezier(.2, 0, 0, 1);
+      --shadow-lv2: 0 4px 12px 0 rgba(0,0,0,0.02), 0 2px 8px 0 rgba(0,0,0,0.04);
+      --shadow-lv3: 0 0 1px 0 rgba(0,0,0,0.2), 0 0 4px 0 rgba(0,0,0,0.02), 0 12px 32px 0 rgba(0,0,0,0.08);
     }
+    html[data-theme="light"] {
+      --bg-base: #ffffff;
+      --bg-layer-1: #ffffff;
+      --bg-layer-2: #f5f6f7;
+      --bg-layer-3: #ebeef2;
+      --bg-elevated: #ebeef2;
+      --border-l1: rgba(0,0,0,0.04);
+      --border-l2: rgba(0,0,0,0.10);
+      --border-l3: rgba(0,0,0,0.12);
+      --border-l4: rgba(0,0,0,0.16);
+      --text-primary: #0f1115;
+      --text-secondary: #43454a;
+      --text-tertiary: #81858c;
+      --text-caption: #adb2b8;
+      --accent: #3964fe;
+      --accent-hover: #5686fe;
+      --accent-active: #679efe;
+      --accent-weak: rgba(57,100,254,0.10);
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
+
     body {
-      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, "Segoe UI", sans-serif;
-      background: var(--bg);
-      background-image: radial-gradient(ellipse at top, rgba(125,211,252,0.06) 0%, transparent 50%),
-                        radial-gradient(ellipse at bottom, rgba(167,139,250,0.06) 0%, transparent 50%);
-      color: var(--text-dim);
+      font-family: var(--font-sans);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-size: 14px;
+      line-height: 1.6;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
     }
-    .logo {
-      width: 64px; height: 64px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+
+    /* ===== 背景层（仓库静态资源，纯色蒙层，无渐变） ===== */
+    .site-bg {
+      position: fixed;
+      /* 桌面：左侧 300px 固定纯色侧栏会盖住背景，背景只铺舞台区，避免人物被压在侧栏下 */
+      inset: 0 0 0 300px;
+      z-index: 0;
+      background: var(--bg-base) url('assets/bg/user/bg-acn-client-window.jpg') center center / cover no-repeat;
+    }
+    .site-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(21, 21, 23, 0.52);
+    }
+    html[data-theme="light"] .site-bg::after {
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    /* ===== 左侧边栏（对齐主站 personal-site 侧栏） ===== */
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      width: 300px;
+      z-index: 200;
+      background: var(--bg-base);
+      border-right: 1px solid var(--border-l1);
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-brand {
+      flex-shrink: 0;
+      height: 60px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 34px;
-      font-weight: 700;
-      color: var(--bg);
+      border-bottom: 1px solid var(--border-l1);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .logo-svg { display: block; flex-shrink: 0; }
+    .brand-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== 网站介绍 ===== */
+    .intro { margin-bottom: 20px; }
+    .intro-title {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 28px;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+    .intro-sub {
+      margin-top: 4px;
+      color: var(--text-tertiary);
+      font-size: 12.5px;
+      line-height: 20px;
+    }
+    .intro-text {
+      margin-top: 12px;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      line-height: 21px;
+    }
+
+    /* ===== 进入按钮 + 服务器状态（侧栏内，纯色背景适配） ===== */
+    .enter-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      width: 100%;
       margin-bottom: 20px;
-      box-shadow: 0 8px 32px rgba(125,211,252,0.2);
     }
-    .title {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--text-title);
-      letter-spacing: 1px;
-      margin-bottom: 6px;
-    }
-    .subtitle {
+    .enter-panel.hidden { display: none; }
+    .enter-btn {
+      width: 100%;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-l2);
+      background: var(--bg-layer-1);
+      color: var(--text-primary);
       font-size: 14px;
-      color: var(--text-dim);
-      margin-bottom: 32px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: background-color .2s ease, border-color .2s ease, transform .2s ease, opacity .2s ease;
     }
+    .enter-btn:hover:not(:disabled) {
+      background: var(--bg-layer-2);
+      border-color: var(--border-l4);
+    }
+    .enter-btn:active:not(:disabled) { transform: scale(.99); }
+    .enter-btn:disabled, .enter-btn.is-offline {
+      opacity: .45;
+      filter: grayscale(1);
+      cursor: not-allowed;
+      pointer-events: none;
+      background: var(--bg-layer-1);
+      border-color: var(--border-l1);
+    }
+    .enter-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-tertiary);
+    }
+    .enter-dot {
+      flex: none;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(249, 250, 251, 0.45);
+    }
+    .enter-dot.checking { background: #f59e0b; }
+    .enter-dot.online { background: #22c55e; }
+    .enter-dot.offline, .enter-dot.closed { background: #ef4444; }
+
     /* ===== 状态提示 ===== */
     .status {
       font-size: 14px;
-      color: var(--text-dim);
+      color: var(--text-tertiary);
       display: flex;
       align-items: center;
       gap: 10px;
     }
     .spinner {
       width: 16px; height: 16px;
-      border: 2px solid var(--accent-dim);
+      border: 2px solid var(--accent-weak);
       border-top: 2px solid var(--accent);
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
@@ -81,168 +241,138 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .status.error { color: var(--danger); }
     .status.success { color: var(--success); }
-    .retry-link {
-      display: none;
-      margin-top: 16px;
-      color: var(--accent);
-      font-size: 14px;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-    .retry-link.show { display: inline-block; }
 
-    /* ===== 站点选择卡片 ===== */
-    .site-list {
-      display: none;
+    /* ===== 主舞台（背景图之上，仅保留 ACN 字样） ===== */
+    .stage {
+      position: relative;
+      z-index: 1;
+      margin-left: 300px;
+      min-height: 100vh;
+      display: flex;
       flex-direction: column;
-      gap: 14px;
+      align-items: center;
+      padding: 32px 24px 0;
+    }
+    .stage-inner {
+      flex: 1;
       width: 100%;
-      max-width: 380px;
-    }
-    .site-list.show { display: flex; }
-    .site-card {
       display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 18px 20px;
-      border-radius: 14px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      cursor: pointer;
-      transition: all 0.2s ease;
-      text-decoration: none;
-      color: var(--text-body);
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 7vh 40px 0;
     }
-    .site-card:not(.disabled):hover {
-      background: var(--accent-dim);
-      border-color: var(--accent);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 20px rgba(125,211,252,0.08);
+    .stage-mark {
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: 8px;
+      line-height: 1.1;
+      color: rgba(249, 250, 251, 0.92);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
     }
-    .site-card.disabled {
-      background: var(--card-disabled-bg);
-      border-color: var(--card-disabled-border);
-      cursor: not-allowed;
-      opacity: 0.5;
-    }
-    .site-card-icon {
-      width: 42px; height: 42px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-    .site-card-icon.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: var(--bg);
-    }
-    .site-card-icon.inactive {
-      background: rgba(255,255,255,0.05);
-      color: var(--text-dim);
-    }
-    .site-card-info { flex: 1; }
-    .site-card-name {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-title);
-      margin-bottom: 2px;
-    }
-    .site-card.disabled .site-card-name {
-      color: var(--text-dim);
-    }
-    .site-card-desc {
-      font-size: 12px;
-      color: var(--text-dim);
-    }
-    .site-card-badge {
-      font-size: 12px;
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-weight: 500;
-      white-space: nowrap;
-    }
-    .badge-closed {
-      background: rgba(252,165,165,0.1);
-      color: var(--danger);
-      border: 1px solid rgba(252,165,165,0.2);
-    }
-    .badge-open {
-      background: rgba(134,239,172,0.1);
-      color: var(--success);
-      border: 1px solid rgba(134,239,172,0.2);
-    }
-    .maintenance-msg {
-      display: none;
-      margin-top: 20px;
-      padding: 14px 20px;
-      border-radius: 12px;
-      background: rgba(251,191,36,0.06);
-      border: 1px solid rgba(251,191,36,0.15);
-      color: var(--warn);
+    .stage-sub {
+      margin-top: 6px;
       font-size: 13px;
-      text-align: center;
-      max-width: 380px;
-      line-height: 1.6;
+      letter-spacing: 4px;
+      color: rgba(249, 250, 251, 0.62);
     }
-    .maintenance-msg.show { display: block; }
+    html[data-theme="light"] .stage-mark { color: rgba(15, 17, 21, 0.86); text-shadow: 0 2px 18px rgba(255, 255, 255, 0.5); }
+    html[data-theme="light"] .stage-sub { color: rgba(15, 17, 21, 0.55); }
 
-    .footer {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-dim);
-      padding: 16px;
+    /* ===== 一致性层（对齐 personal-site 设计系统） ===== */
+    :where(a, button, [role="button"], [tabindex]):focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+    ::selection { background: rgba(160,164,170,0.30); color: var(--text-primary); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+    /* ===== 窄屏：侧边栏转为顶部块 ===== */
+    @media (max-width: 860px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-l1);
+      }
+      .sidebar-body { overflow: visible; }
+      .stage {
+        margin-left: 0;
+        min-height: auto;
+        padding: 0 24px;
+      }
+      .stage-inner { padding: 48px 0; }
+      .stage-mark { font-size: 44px; letter-spacing: 6px; }
+      /* 窄屏横版背景会被 cover 裁成竖条：换成同源竖版裁切，人物完整可见且不被顶部侧栏块盖住脸 */
+      .site-bg {
+        left: 0;
+        background-image: url('assets/bg/user/bg-acn-client-window-mobile.jpg');
+      }
     }
   </style>
 </head>
 <body>
-  <div class="logo">A</div>
-  <div class="title">ACN</div>
-  <div class="subtitle">文件下载</div>
+  <!-- 背景层：仓库静态资源 -->
+  <div class="site-bg" aria-hidden="true"></div>
 
-  <!-- 状态提示（加载中/错误） -->
-  <div class="status" id="statusMsg">
-    <div class="spinner" id="spinner"></div>
-    <span>正在连接服务器...</span>
-  </div>
-  <div class="retry-link" id="retryLink" onclick="retry()">重试</div>
-
-  <!-- 站点选择列表（开关关闭时显示） -->
-  <div class="site-list" id="siteList">
-    <div class="site-card disabled" id="siteCard">
-      <div class="site-card-icon inactive" id="siteIcon">📦</div>
-      <div class="site-card-info">
-        <div class="site-card-name" id="siteName">下载中心</div>
-        <div class="site-card-desc">文件下载</div>
-      </div>
-      <div class="site-card-badge badge-closed" id="siteBadge">已关闭</div>
+  <!-- 左侧边栏：品牌 + 网站介绍 + 进入按钮/状态 -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <a class="brand" href="./">
+        <svg class="logo-svg" width="28" height="28" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#3964FE"/>
+          <text x="18" y="25" text-anchor="middle" font-size="19" font-weight="600" fill="#FFFFFF" font-family="sans-serif">A</text>
+        </svg>
+        <span class="brand-name">ACN CLIENT</span>
+      </a>
     </div>
-  </div>
 
-  <!-- 维护公告 -->
-  <div class="maintenance-msg" id="maintMsg"></div>
+    <div class="sidebar-body">
+      <!-- 网站介绍 -->
+      <section class="intro">
+        <h1 class="intro-title">ACN CLIENT</h1>
+        <p class="intro-sub">文件获取 · 在线工具 · MC机器人建筑导入</p>
+        <p class="intro-text">
+          ACN CLIENT 是面向 《我的世界中国版》 玩家的综合服务平台，在这里可以获取文件资源、使用在线工具、
+          提交 ACN ROBOT 自动化建筑任务。
+        </p>
+      </section>
 
-  <div class="footer">Copyright &copy; 2026 ACN All Rights Reserved.<br>本网站所有权归 ACN 所有</div>
+      <!-- 进入按钮 + 服务器状态（已移入侧栏） -->
+      <div class="enter-panel" id="enterPanel">
+        <button class="enter-btn is-offline" id="enterBtn" type="button" disabled>进入网站</button>
+        <div class="enter-status"><span class="enter-dot checking" id="enterDot"></span><span id="enterStatusText">正在检查服务器状态…</span></div>
+      </div>
+
+      <!-- 状态提示（加载中/错误） -->
+      <div class="status" id="statusMsg">
+        <div class="spinner" id="spinner"></div>
+        <span>正在连接服务器...</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 主舞台 -->
+  <main class="stage">
+    <div class="stage-inner">
+      <div class="stage-mark">ACN</div>
+      <div class="stage-sub">CLIENT</div>
+    </div>
+  </main>
 
   <script>
     var REPO = 'xnnkk/ACN_CLIENT';
 
-    function setStatus(text, type) {
-      var el = document.getElementById('statusMsg');
-      el.className = 'status' + (type ? ' ' + type : '');
-      el.innerHTML = (type ? '' : '<div class="spinner" id="spinner"></div>') + '<span>' + text + '</span>';
-      var retry = document.getElementById('retryLink');
-      if (type === 'error') retry.classList.add('show');
-      else retry.classList.remove('show');
-    }
-
     function hideStatus() {
       document.getElementById('statusMsg').style.display = 'none';
-      document.getElementById('retryLink').style.display = 'none';
     }
 
     function httpGet(url, onSuccess, onError, timeoutMs) {
@@ -336,94 +466,188 @@
       tryPrimary();
     }
 
-    // ===== 主流程：先读开关，再决定行为 =====
-    function init() {
-      setStatus('正在检查服务状态...', '');
-      fetchFromSources('switch.json', function(text) {
-        var config;
-        try {
-          config = JSON.parse(text);
-        } catch (e) {
-          // switch.json 解析失败，默认开启
-          startRedirect();
-          return;
-        }
+    // ===== 服务器状态 + 「进入」按钮（不再自动跳转） =====
+    var enterState = { url: '', online: false, checking: false, enabled: true };
+    var CHECK_INTERVAL = 5000;
 
-        if (config.enabled === false) {
-          // ===== 网站已关闭 =====
-          showSiteClosed(config.message || '');
-        } else {
-          // ===== 网站开启，正常跳转 =====
-          startRedirect();
-        }
-      }, function() {
-        // switch.json 获取失败，默认开启（向后兼容）
-        startRedirect();
-      });
+    function setEnterState(kind, text) {
+      var btn = document.getElementById('enterBtn');
+      var dot = document.getElementById('enterDot');
+      var txt = document.getElementById('enterStatusText');
+      var online = (kind === 'online');
+      btn.disabled = !online;
+      btn.classList.toggle('is-offline', !online);
+      btn.textContent = kind === 'checking' ? '正在检查…' : '进入网站';
+      dot.className = 'enter-dot ' + kind;
+      txt.textContent = text;
+      if (online) hideStatus();
+      else document.getElementById('statusMsg').style.display = 'none';
     }
 
-    // 正常跳转流程：先取 url.txt，再验证隧道可访问性，正常才跳转
-    function startRedirect() {
-      setStatus('正在连接服务器...', '');
-      fetchFromSources('url.txt', function(text) {
-        if (text && text.indexOf('http') === 0) {
-          verifyTunnel(text.replace(/\/+$/, ''));
-        } else {
-          setStatus('⚠ 服务器暂时无法连接，请检查网络后重试', 'error');
-        }
-      }, function() {
-        setStatus('⚠ 无法连接服务器（网络受限或 DNS 被拦截），请尝试切换网络或更换浏览器', 'error');
-      });
-    }
-
-    // 跳转前验证隧道地址是否可访问、存在、正常（HTTP 200-299 才放行，异常终止跳转）
-    function verifyTunnel(url) {
-      setStatus('正在验证服务器状态...', '');
+    // 真实健康检查：/api/ping 是后端专用的轻量存活探测（no-store、CORS 全开），
+    // 比 HEAD / 更能反映后端进程是否活着。429 说明后端仍在响应，不算掉线。
+    function checkServer(url, cb) {
       var controller = new AbortController();
       var timer = setTimeout(function() { controller.abort(); }, 8000);
-      fetch(url + '/', {
-        method: 'HEAD',
+      fetch(url + '/api/ping?_=' + Date.now(), {
+        method: 'GET',
         mode: 'cors',
         cache: 'no-store',
         redirect: 'follow',
         signal: controller.signal
       }).then(function(resp) {
         clearTimeout(timer);
-        if (resp.ok) {
-          setStatus('✓ 连接成功，正在跳转...', 'success');
-          setTimeout(function() { window.location.href = url; }, 350);
-        } else {
-          setStatus('⚠ 服务器暂时不可用（HTTP ' + resp.status + '），请稍后重试', 'error');
-        }
+        cb(resp.ok || resp.status === 429, resp.status);
       }).catch(function() {
         clearTimeout(timer);
-        setStatus('⚠ 服务器暂时不可用，请稍后重试', 'error');
+        cb(false, 0);
       });
     }
 
-    // 显示站点关闭界面
-    function showSiteClosed(message) {
-      hideStatus();
-      document.getElementById('siteList').classList.add('show');
-      if (message) {
-        var msgEl = document.getElementById('maintMsg');
-        msgEl.textContent = message;
-        msgEl.classList.add('show');
-      }
+    // 每轮重新取 url.txt：隧道重启后地址会变，不能缓存旧地址
+    // silent=true 时用于自动轮询：不显示黄点「正在检查」状态，直接沿用当前状态，检测完成后再更新
+    function refresh(silent) {
+      if (!enterState.enabled || enterState.checking) return;
+      enterState.checking = true;
+      if (!silent) setEnterState('checking', '正在检查服务器状态...');
+      fetchFromSources('url.txt', function(text) {
+        if (!text || text.indexOf('http') !== 0) {
+          enterState.checking = false;
+          enterState.online = false;
+          setEnterState('offline', '服务器地址获取失败，暂不可进入');
+          return;
+        }
+        var url = text.replace(/\/+$/, '');
+        enterState.url = url;
+        checkServer(url, function(ok, code) {
+          enterState.checking = false;
+          enterState.online = ok;
+          if (ok) {
+            setEnterState('online', '服务器在线 · 点击进入');
+          } else {
+            setEnterState('offline', '服务器离线，暂不可进入' + (code ? '（HTTP ' + code + '）' : ''));
+          }
+        });
+      }, function() {
+        enterState.checking = false;
+        enterState.online = false;
+        setEnterState('offline', '无法获取服务器地址，请检查网络');
+      });
     }
 
-    function retry() {
-      document.getElementById('siteList').classList.remove('show');
-      document.getElementById('maintMsg').classList.remove('show');
-      document.getElementById('statusMsg').style.display = '';
-      init();
+    // ===== 主流程：读开关；开启时只检测状态并启用按钮，绝不自动跳转 =====
+    function init() {
+      hideStatus();
+      setEnterState('checking', '正在检查服务状态...');
+      fetchFromSources('switch.json', function(text) {
+        var config;
+        try {
+          config = JSON.parse(text);
+        } catch (e) {
+          enterState.enabled = true;
+          refresh();
+          return;
+        }
+        if (config.enabled === false) {
+          enterState.enabled = false;
+          enterState.online = false;
+          // 关闭原因直接复用状态点行展示
+          setEnterState('closed', config.message || '站点已关闭，暂不可进入');
+          return;
+        }
+        enterState.enabled = true;
+        refresh();
+      }, function() {
+        // switch.json 获取失败，默认开启（向后兼容）
+        enterState.enabled = true;
+        refresh();
+      });
     }
+
+    // 打开页面时已开始检测（init -> refresh -> checkServer），在线才解禁按钮；
+    // 点击时直接跳转，不再做二次校验，避免多一次等待。
+    document.getElementById('enterBtn').addEventListener('click', function() {
+      if (!enterState.online || !enterState.url) return;
+      window.location.href = enterState.url;
+    });
+
+    // 掉线后定时静默重检；恢复在线自动解禁按钮（不显示黄点）
+    setInterval(function() {
+      if (enterState.enabled && !document.hidden) refresh(true);
+    }, CHECK_INTERVAL);
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden && enterState.enabled) refresh(true);
+    });
+
+    /* ===== 全站点击音效（与主站 frontend/js/sfx.js 行为一致）=====
+       - 仅命中可交互元素时播放；80ms 节流，避免 label→input / 连点叠加
+       - 鼠标点击与键盘 Enter / Space 激活获得一致反馈
+       - localStorage acn_sfx=off 可强制静音
+       - 音频：assets/audio/celestial_on.wav（与主站同一份 0.39s 短音）
+       - 播放失败（自动播放策略拦截 / 缺资源）静默忽略，绝不阻断跳转 */
+    (function() {
+      'use strict';
+      var SRC = 'assets/audio/celestial_on.wav';
+      var THROTTLE = 80, audio = null, last = 0, enabled = true;
+      try { if (localStorage.getItem('acn_sfx') === 'off') enabled = false; } catch (e) {}
+
+      function getAudio() {
+        if (!audio) {
+          audio = new Audio(SRC);
+          audio.preload = 'auto';
+          audio.volume = 0.65;
+        }
+        return audio;
+      }
+      try { getAudio(); } catch (e) {}
+
+      function play() {
+        if (!enabled) return;
+        var now = Date.now();
+        if (now - last < THROTTLE) return;
+        last = now;
+        try {
+          var a = getAudio();
+          a.currentTime = 0;
+          var p = a.play();
+          if (p && p.catch) p.catch(function() {});
+        } catch (e) {}
+      }
+
+      var INTERACTIVE = [
+        'a[href]', 'button', '[role="button"]', '[tabindex]', '[onclick]',
+        '.brand', '.enter-btn'
+      ].join(',');
+      var SKIP = '[disabled],[aria-disabled="true"],.disabled,.is-disabled,' +
+                 '.enter-btn.is-offline,input,textarea';
+
+      function hit(node) {
+        if (!node || !node.closest) return false;
+        var el = node.closest(INTERACTIVE);
+        if (!el) return false;
+        if (el.matches && el.matches(SKIP)) return false;
+        return true;
+      }
+
+      document.addEventListener('click', function(e) {
+        if (hit(e.target)) play();
+      }, true);
+      document.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        if (e.repeat) return;
+        if (hit(document.activeElement)) play();
+      }, true);
+
+      window.playClickSfx = play;
+      window.setClickSfxEnabled = function(v) { enabled = !!v; };
+      window.isClickSfxEnabled = function() { return enabled; };
+    })();
 
     // 启动
     init();
 
     (function() {
-      var CURRENT_VERSION = '32';
+      var CURRENT_VERSION = '36';
       try {
         var stored = localStorage.getItem('redirect_portal_version');
         if (stored !== CURRENT_VERSION) {
