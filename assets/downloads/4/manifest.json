@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "name": "MC命令输入工具.exe",
+  "size": 20833674,
+  "sha256": "66d8522790691ece274baeb0a3d8656244df363c682a86e1dd00a75d29258b8d",
+  "chunkSize": 20971520,
+  "chunks": [
+    {
+      "name": "part-000.bin",
+      "size": 20833674,
+      "sha256": "66d8522790691ece274baeb0a3d8656244df363c682a86e1dd00a75d29258b8d"
+    }
+  ],
+  "createdAt": "2026-12-03T19:26:11.355Z"
+}
