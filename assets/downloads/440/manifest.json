@@ -1,0 +1,45 @@
+{
+  "v": 1,
+  "name": "%$^$$#$%^#$^#$^$#$&$%#@@^%$#^&$&.exe",
+  "size": 132349027,
+  "sha256": "0af3e6b78f14633af294a43b03ac6e0cfa41efe48cb85cd6c1252f0487927522",
+  "chunkSize": 20971520,
+  "chunks": [
+    {
+      "name": "part-000.bin",
+      "size": 20971520,
+      "sha256": "edfee983cb87ea6d11fb78eba7190b7c03dd18db16ede01ef9fcc8a3cecf1615"
+    },
+    {
+      "name": "part-001.bin",
+      "size": 20971520,
+      "sha256": "b2b7c05356642ccddf94f7b889454830d149cfb09933eef2911ba4938ff65df3"
+    },
+    {
+      "name": "part-002.bin",
+      "size": 20971520,
+      "sha256": "d54eb9d3986ebc9b01aca9e437ec3c45c7e7d8baf55a34350e01e5a914909f1a"
+    },
+    {
+      "name": "part-003.bin",
+      "size": 20971520,
+      "sha256": "71d313c3bfcff1449486e2bf46fb4a688ebaa31d8e18278d9b0b429fc72b6a14"
+    },
+    {
+      "name": "part-004.bin",
+      "size": 20971520,
+      "sha256": "d96382c5d114f139ed540aa15807f353728c2d4f02a9ce91867211b487f4f406"
+    },
+    {
+      "name": "part-005.bin",
+      "size": 20971520,
+      "sha256": "9eaa6dce70c3a77fa70909ea29286e5b419ad4248c8bbc36dacfbb43a0931ec1"
+    },
+    {
+      "name": "part-006.bin",
+      "size": 6519907,
+      "sha256": "a09957017bafaace771f5f1f79db26646e329abb26eeb239c7b1487659cb1193"
+    }
+  ],
+  "createdAt": "2026-12-03T20:46:16.271Z"
+}
