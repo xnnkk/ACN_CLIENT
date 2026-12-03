@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "name": "物理水mod1.20.1-forge.zip",
+  "size": 167120,
+  "sha256": "bc75a38fb7f1e006900a841359fb50541f0025b9ea16fbd678306540e49525be",
+  "chunkSize": 20971520,
+  "chunks": [
+    {
+      "name": "part-000.bin",
+      "size": 167120,
+      "sha256": "bc75a38fb7f1e006900a841359fb50541f0025b9ea16fbd678306540e49525be"
+    }
+  ],
+  "createdAt": "2026-12-03T19:26:31.286Z"
+}
