@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "name": "破解PCL CE正版验证.zip",
+  "size": 58229368,
+  "sha256": "a3612bff854c992280418cbf8a495313767549deb69b81ba42136637e34f6fd4",
+  "chunkSize": 20971520,
+  "chunks": [
+    {
+      "name": "part-000.bin",
+      "size": 20971520,
+      "sha256": "cbaa33b0a671adfdda9c83fba35ef113b956ac6cf1a8f406d3920659304c5f8e"
+    },
+    {
+      "name": "part-001.bin",
+      "size": 20971520,
+      "sha256": "2a8caa55670f0df7609820e326901ca148f20c79c1fe4635a233a1d4f6139c58"
+    },
+    {
+      "name": "part-002.bin",
+      "size": 16286328,
+      "sha256": "1492597669c919115f7df39f130aedde031745a9b5f10b2bd1f9529d9415aea2"
+    }
+  ],
+  "createdAt": "2026-12-03T19:25:59.070Z"
+}
