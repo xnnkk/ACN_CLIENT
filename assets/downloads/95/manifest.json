@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "name": "ACN 结构转换3.0.exe",
+  "size": 66534962,
+  "sha256": "15a1c612e1694eea1a3e199db97ebc1a0ae63a9bc96e53c89575435be62b66da",
+  "chunkSize": 20971520,
+  "chunks": [
+    {
+      "name": "part-000.bin",
+      "size": 20971520,
+      "sha256": "076e03d4e2d88c96ebf74814a8c5da8e55ba0d03517e46d00fd74f0bb86ee640"
+    },
+    {
+      "name": "part-001.bin",
+      "size": 20971520,
+      "sha256": "7c128c3977eb7943746c9a88fb7af9d3705ab375137fa51753d8fe1b710680db"
+    },
+    {
+      "name": "part-002.bin",
+      "size": 20971520,
+      "sha256": "a7ff4dee65e1ad3ea576190a10e02b72904cb886b2c4b834373f66d59d5c92cd"
+    },
+    {
+      "name": "part-003.bin",
+      "size": 3620402,
+      "sha256": "03cf57d2c29e5943156fbbadd43a44e5e2c15a7f0915308bef38ba42154070ee"
+    }
+  ],
+  "createdAt": "2026-12-03T19:24:57.857Z"
+}
