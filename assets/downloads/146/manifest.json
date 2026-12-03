@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "name": "ACN_PvP.mcpack",
+  "size": 63507496,
+  "sha256": "2dbc2675a6c2b2c162d07dabdccceace6f2bd65fbae666bcacb016ba3a4b4ad4",
+  "chunkSize": 20971520,
+  "chunks": [
+    {
+      "name": "part-000.bin",
+      "size": 20971520,
+      "sha256": "dd833e59bcdae15292f5953e794e2eea0245052dfc6727b545d2b2003355cf1c"
+    },
+    {
+      "name": "part-001.bin",
+      "size": 20971520,
+      "sha256": "fb8d75aefa0eb6b492d281bd9ab55c5b310d3feacde77dca27d89df7e68cc5c5"
+    },
+    {
+      "name": "part-002.bin",
+      "size": 20971520,
+      "sha256": "7bf980cf785baad9a5d0f87c673a06539b682e76260e646200a742056d997c97"
+    },
+    {
+      "name": "part-003.bin",
+      "size": 592936,
+      "sha256": "2e7b43ed9c5fb53281a6e3de27810f71d484b697336e4bfb6aa372dbaf4bb9b6"
+    }
+  ],
+  "createdAt": "2026-12-03T19:25:31.255Z"
+}
