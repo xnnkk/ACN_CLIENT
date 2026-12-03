@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "name": "Minecraft结构转换-2.1.exe",
+  "size": 19578880,
+  "sha256": "304b42b2bf36c938e8b00a56727d62bedd03279b26f5c8742c7b7e4f961be2a2",
+  "chunkSize": 20971520,
+  "chunks": [
+    {
+      "name": "part-000.bin",
+      "size": 19578880,
+      "sha256": "304b42b2bf36c938e8b00a56727d62bedd03279b26f5c8742c7b7e4f961be2a2"
+    }
+  ],
+  "createdAt": "2026-12-03T19:26:22.669Z"
+}
