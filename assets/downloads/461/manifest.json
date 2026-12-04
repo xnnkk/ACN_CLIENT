@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "name": "20261205_074057_739.7z",
+  "size": 32403692,
+  "sha256": "961c2e9cc2b2de1d0068c71f15d73deffeea100ed4b05f2fc3f35ed248fffcd4",
+  "chunkSize": 20971520,
+  "chunks": [
+    {
+      "name": "part-000.bin",
+      "size": 20971520,
+      "sha256": "3c032b8b8e2f54fc7052fe18386d73f773fccff9815e783a9f9f36b140e523f2"
+    },
+    {
+      "name": "part-001.bin",
+      "size": 11432172,
+      "sha256": "a9bca5b4db546c63a201039d1a4851e1b9e71cf84c55620f67b6be11881a88cc"
+    }
+  ],
+  "createdAt": "2026-12-04T23:53:07.474Z"
+}
