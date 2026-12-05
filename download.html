@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文件分享 · ACN CLIENT</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:#0E1116;color:#e5e7eb;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .box{
+    width:min(440px,92vw);padding:32px 28px;
+    background:#181C22;border:1px solid #2a313c;
+  }
+  .tag{font-size:12px;letter-spacing:3px;color:#3B82F6;font-weight:700;margin-bottom:14px;}
+  h1{font-size:22px;font-weight:700;line-height:1.4;margin-bottom:10px;}
+  p{font-size:14px;line-height:1.7;color:#9ca3af;}
+  .state{margin-top:18px;padding:14px 16px;background:#0E1116;border-left:3px solid #3B82F6;font-size:14px;color:#cbd5e1;}
+  .state.err{border-left-color:#F25656;color:#fca5a5;}
+  .spin{
+    display:inline-block;width:11px;height:11px;margin-right:8px;
+    border:2px solid #3B82F6;border-top-color:transparent;border-radius:50%;
+    animation:sp .8s linear infinite;vertical-align:-1px;
+  }
+  @keyframes sp{to{transform:rotate(360deg)}}
+  a{color:#3B82F6;text-decoration:none;}
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="tag">ACN CLIENT · 文件分享</div>
+    <h1 id="title">正在获取文件地址…</h1>
+    <p>分享链接永久有效。打开后会跳转到站点上对应的文件。</p>
+    <div class="state" id="state"><span class="spin"></span>正在读取站点地址</div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  var title = document.getElementById('title');
+  var state = document.getElementById('state');
+
+  function fail(msg) {
+    state.className = 'state err';
+    state.textContent = msg;
+  }
+
+  var id = new URLSearchParams(location.search).get('id');
+  if (!id || !/^\d+$/.test(id)) {
+    title.textContent = '链接无效';
+    fail('缺少文件 ID，请检查分享链接是否完整。');
+    return;
+  }
+
+  // 1) 取当前隧道地址（同源 url.txt，带时间戳避免缓存）
+  fetch('url.txt?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('无法读取站点地址');
+      return r.text();
+    })
+    .then(function (text) {
+      var url = (text || '').trim();
+      if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com/i.test(url)) {
+        throw new Error('站点当前未启动，请稍后再试。');
+      }
+      title.textContent = '正在跳转到文件…';
+      state.innerHTML = '<span class="spin"></span>站点已找到，正在打开下载';
+      // 2) 跳到实际下载接口；站点在线时即触发下载
+      location.replace(url + '/api/download/' + encodeURIComponent(id));
+    })
+    .catch(function (e) {
+      title.textContent = '暂时无法下载';
+      fail((e && e.message ? e.message : '读取站点地址失败') +
+        '。这个分享需要站点电脑保持开机并运行，请稍后重试或联系分享者。');
+    });
+})();
+</script>
+</body>
+</html>
