@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "name": "零成本基础网站[一键启动].zip",
+  "size": 50466474,
+  "sha256": "bfbfb68d56de86338d8d8fc5db19602811bd7a034d63dccbf3ab3e4dbac12e22",
+  "chunkSize": 20971520,
+  "chunks": [
+    {
+      "name": "part-000.bin",
+      "size": 20971520,
+      "sha256": "8c324e680001dd7c8089897767d858fe6989772ec9d1b7613bbcd7eed16928c8"
+    },
+    {
+      "name": "part-001.bin",
+      "size": 20971520,
+      "sha256": "dc39dc487102744c7ba7a6337903457434fbde60769867422adec12e27c75502"
+    },
+    {
+      "name": "part-002.bin",
+      "size": 8523434,
+      "sha256": "5b169ec06a50c9dc31fa49dc8c67e00de79db987673c19600407ebe3d5fd33e4"
+    }
+  ],
+  "createdAt": "2026-12-05T03:45:10.355Z"
+}
