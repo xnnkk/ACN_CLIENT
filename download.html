@@ -89,6 +89,9 @@
   .state small{display:block;color:var(--text-tertiary);margin-top:5px;font-size:12px;}
   .state.err small{color:var(--text-secondary);}
 
+  .progress{height:4px;background:var(--border-l1);border-radius:2px;overflow:hidden;margin-top:14px;display:none;}
+  .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width var(--transition);}
+
   .spin{
     display:inline-block;width:11px;height:11px;margin-right:8px;
     border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;
@@ -146,22 +149,23 @@
         </div>
         <div>
           <h1 id="title">正在定位文件</h1>
-          <div class="lead" id="lead">正在读取站点地址，请稍候。</div>
+          <div class="lead" id="lead">正在读取文件清单，请稍候。</div>
         </div>
       </div>
 
       <div class="steps">
-        <div class="step active" id="s1"><div class="track"><span class="dot"></span><span class="line"></span></div><span class="lbl">读取入口</span></div>
-        <div class="step" id="s2"><div class="track"><span class="dot"></span><span class="line"></span></div><span class="lbl">连接站点</span></div>
-        <div class="step" id="s3"><div class="track"><span class="dot"></span><span class="line"></span></div><span class="lbl">开始下载</span></div>
+        <div class="step active" id="s1"><div class="track"><span class="dot"></span><span class="line"></span></div><span class="lbl">读取清单</span></div>
+        <div class="step" id="s2"><div class="track"><span class="dot"></span><span class="line"></span></div><span class="lbl">获取分片</span></div>
+        <div class="step" id="s3"><div class="track"><span class="dot"></span><span class="line"></span></div><span class="lbl">保存文件</span></div>
       </div>
 
-      <div class="state" id="state"><span class="spin"></span>正在获取站点地址…</div>
+      <div class="state" id="state"><span class="spin"></span>正在读取文件清单…</div>
+      <div class="progress" id="progress"><i id="progressBar"></i></div>
       <button id="retry" type="button">重新尝试</button>
     </div>
     <div class="foot">
       <span id="fileid">文件编号 —</span>
-      <span>分享链接永久固定 · 需要站点电脑保持开机</span>
+      <span>优先固定源 · 不可用时自动切换站点</span>
     </div>
    </div>
   </main>
@@ -170,23 +174,31 @@
 (function () {
   'use strict';
 
+  var RAW_BASE = 'https://raw.githubusercontent.com/xnnkk/ACN_CLIENT/main/assets/downloads/';
   var title = document.getElementById('title');
   var lead = document.getElementById('lead');
   var state = document.getElementById('state');
   var icon = document.getElementById('icon');
   var retry = document.getElementById('retry');
+  var progress = document.getElementById('progress');
+  var progressBar = document.getElementById('progressBar');
   var steps = [document.getElementById('s1'), document.getElementById('s2'), document.getElementById('s3')];
   var id = new URLSearchParams(location.search).get('id');
+  var DOWNLOAD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>';
+  var ERROR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 16h.01"/></svg>';
 
   function setStep(n, mode) {
     steps.forEach(function (el, i) {
       el.className = 'step' + (i === n ? ' ' + (mode || 'active') : (i < n ? ' done' : ''));
     });
   }
-
+  function show(html) {
+    state.className = 'state';
+    state.innerHTML = '<span class="spin"></span>' + html;
+  }
   function fail(msg, detail, step, heading, sub) {
     title.textContent = heading || '暂时无法下载';
-    lead.textContent = sub || '链接本身有效，站点暂时不可用。';
+    lead.textContent = sub || '文件暂时不可获取，请稍后重试。';
     state.className = 'state err';
     state.textContent = msg;
     if (detail) {
@@ -195,9 +207,164 @@
       state.appendChild(small);
     }
     icon.className = 'icon err';
-    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 16h.01"/></svg>';
+    icon.innerHTML = ERROR_ICON;
+    progress.style.display = 'none';
     setStep(typeof step === 'number' ? step : 0, 'err');
     retry.style.display = 'block';
+  }
+
+  function fetchTimed(url, ms) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, ms || 12000);
+    return fetch(url, { signal: ctrl.signal, cache: 'no-store' })
+      .then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function hexOf(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ('0' + b.toString(16)).slice(-2);
+    }).join('');
+  }
+  function saveBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+  function mapLimit(items, limit, worker) {
+    return new Promise(function (resolve, reject) {
+      var results = new Array(items.length), next = 0, done = 0, stopped = false;
+      function run() {
+        if (stopped) return;
+        var i = next++;
+        if (i >= items.length) {
+          if (done === items.length) resolve(results);
+          return;
+        }
+        worker(items[i], i).then(function (v) {
+          results[i] = v; done++;
+          if (done === items.length) resolve(results);
+          else run();
+        }, function (e) { stopped = true; reject(e); });
+      }
+      for (var k = 0; k < Math.min(limit, items.length); k++) run();
+    });
+  }
+
+  function rawError(msg) {
+    var e = new Error(msg);
+    e.rawError = true;
+    return e;
+  }
+
+  // 固定源下载：清单 + 分片 + 校验 + 拼接，全程不依赖本地服务
+  function downloadFromRaw(base, onProgress) {
+    return fetchTimed(base + 'manifest.json', 12000)
+      .then(function (r) {
+        if (!r.ok) throw rawError('固定源清单返回 ' + r.status);
+        return r.json();
+      })
+      .then(function (m) {
+        if (!m.chunks || !m.chunks.length) throw rawError('固定源清单为空');
+        onProgress(0, m.chunks.length, m.name);
+        return mapLimit(m.chunks, 4, function (chunk, idx) {
+          return fetchTimed(base + chunk.name, 20000)
+            .then(function (r) {
+              if (!r.ok) throw rawError('分片 ' + (idx + 1) + ' 返回 ' + r.status);
+              return r.arrayBuffer();
+            })
+            .then(function (buf) {
+              if (buf.byteLength !== chunk.size) throw rawError('分片 ' + (idx + 1) + ' 大小不符');
+              if (chunk.sha256 && window.crypto && crypto.subtle) {
+                return crypto.subtle.digest('SHA-256', buf).then(function (d) {
+                  if (hexOf(d) !== chunk.sha256) throw rawError('分片 ' + (idx + 1) + ' 校验失败');
+                  return buf;
+                });
+              }
+              return buf;
+            })
+            .then(function (buf) { onProgress(idx + 1, m.chunks.length, m.name); return buf; });
+        }).then(function (parts) {
+          var blob = new Blob(parts, { type: 'application/octet-stream' });
+          if (m.size && blob.size !== m.size) throw rawError('拼接后大小不符');
+          if (m.sha256 && window.crypto && crypto.subtle) {
+            return blob.arrayBuffer().then(function (ab) {
+              return crypto.subtle.digest('SHA-256', ab);
+            }).then(function (d) {
+              if (hexOf(d) !== m.sha256) throw rawError('整文件校验失败');
+              return { blob: blob, name: m.name };
+            });
+          }
+          return { blob: blob, name: m.name };
+        });
+      });
+  }
+
+  function getTunnel() {
+    return fetchTimed('url.txt?t=' + Date.now(), 12000)
+      .then(function (r) {
+        if (!r.ok) throw new Error('url.txt ' + r.status);
+        return r.text();
+      })
+      .then(function (t) {
+        var u = (t || '').trim();
+        return /^https:\/\/[a-z0-9-]+\.trycloudflare\.com/i.test(u) ? u : '';
+      })
+      .catch(function () { return ''; });
+  }
+
+  function fallback(tunnel, reason) {
+    if (tunnel) {
+      title.textContent = '正在切换下载源';
+      lead.textContent = '固定源不可用，正在通过站点下载。';
+      show('已切换到站点，正在打开文件…');
+      setStep(2);
+      setTimeout(function () {
+        location.replace(tunnel + '/api/download/' + encodeURIComponent(id));
+      }, 600);
+      return;
+    }
+    fail('固定源和站点都不可用。', (reason || '请稍后重试；站点需要电脑开机并运行。'), 1,
+         '暂时无法下载', '文件暂时无法获取。');
+  }
+
+  function load() {
+    retry.style.display = 'none';
+    progress.style.display = 'none';
+    progressBar.style.width = '0%';
+    title.textContent = '正在定位文件';
+    lead.textContent = '正在读取文件清单，请稍候。';
+    show('正在读取文件清单…');
+    icon.className = 'icon';
+    icon.innerHTML = DOWNLOAD_ICON;
+    setStep(0);
+
+    var tunnelPromise = getTunnel();
+    downloadFromRaw(RAW_BASE + encodeURIComponent(id) + '/', function (done, total, name) {
+      setStep(done ? 2 : 1);
+      if (done) {
+        progressBar.style.width = Math.round(done / total * 100) + '%';
+        title.textContent = '正在保存文件';
+        lead.textContent = name || '分片已获取，正在拼接文件。';
+        show('已获取 ' + done + ' / ' + total + ' 个分片，正在保存…');
+      } else {
+        title.textContent = '正在获取文件';
+        lead.textContent = '来自固定源文件源，无需站点电脑开机。';
+        show('找到 ' + total + ' 个分片，正在下载…');
+        progress.style.display = 'block';
+      }
+    }).then(function (res) {
+      progressBar.style.width = '100%';
+      title.textContent = '下载已开始';
+      lead.textContent = res.name || '文件已保存到下载目录。';
+      state.className = 'state';
+      state.textContent = '文件已生成，浏览器正在保存。';
+      setStep(2);
+      saveBlob(res.blob, res.name || ('download-' + id));
+    }).catch(function (e) {
+      var reason = (e && e.rawError && e.message) ? e.message : '固定源读取失败，请稍后重试';
+      tunnelPromise.then(function (tunnel) { fallback(tunnel, reason); });
+    });
   }
 
   if (!id || !/^\d+$/.test(id)) {
@@ -208,47 +375,6 @@
   }
 
   document.getElementById('fileid').textContent = '文件编号 #' + id;
-
-  function appError(msg) {
-    var e = new Error(msg);
-    e.appError = true;
-    return e;
-  }
-
-  function load() {
-    retry.style.display = 'none';
-    title.textContent = '正在定位文件';
-    lead.textContent = '正在读取站点地址，请稍候。';
-    state.className = 'state';
-    state.innerHTML = '<span class="spin"></span>正在获取站点地址…';
-    icon.className = 'icon';
-    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>';
-    setStep(0);
-
-    // 读取同源 url.txt，拿当前隧道地址（带时间戳避免缓存）
-    fetch('url.txt?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) {
-        if (!r.ok) throw appError('读取站点地址失败，请检查网络后重试。');
-        return r.text();
-      })
-      .then(function (text) {
-        var url = (text || '').trim();
-        if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com/i.test(url)) {
-          throw appError('站点当前未启动，请稍后再试。');
-        }
-        setStep(1);
-        title.textContent = '即将开始下载';
-        lead.textContent = '已连接到站点，文件会自动打开。';
-        state.innerHTML = '<span class="spin"></span>站点在线，正在打开下载…';
-        setStep(2);
-        location.replace(url + '/api/download/' + encodeURIComponent(id));
-      })
-      .catch(function (e) {
-        var msg = (e && e.appError && e.message) ? e.message : '读取站点地址失败，请检查网络后重试。';
-        fail(msg, '分享链接永久固定，站点上线后重新打开同一个链接即可。', msg.indexOf('未启动') >= 0 ? 1 : 0);
-      });
-  }
-
   retry.addEventListener('click', load);
   load();
 })();
