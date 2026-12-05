@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>文件分享 · ACN CLIENT</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><rect width='36' height='36' rx='10' fill='%233964FE'/><text x='18' y='25' text-anchor='middle' font-size='19' font-weight='600' fill='%23FFFFFF' font-family='sans-serif'>A</text></svg>">
 <style>
   /* 与 personal-site/frontend/css/main.css + design-system.css 保持一致 */
   :root {
@@ -165,7 +166,7 @@
     </div>
     <div class="foot">
       <span id="fileid">文件编号 —</span>
-      <span>优先固定源 · 不可用时自动切换站点</span>
+      <span>文件来自公开 Git 仓库 · 无需服务器开机</span>
     </div>
    </div>
   </main>
@@ -300,34 +301,6 @@
       });
   }
 
-  function getTunnel() {
-    return fetchTimed('url.txt?t=' + Date.now(), 12000)
-      .then(function (r) {
-        if (!r.ok) throw new Error('url.txt ' + r.status);
-        return r.text();
-      })
-      .then(function (t) {
-        var u = (t || '').trim();
-        return /^https:\/\/[a-z0-9-]+\.trycloudflare\.com/i.test(u) ? u : '';
-      })
-      .catch(function () { return ''; });
-  }
-
-  function fallback(tunnel, reason) {
-    if (tunnel) {
-      title.textContent = '正在切换下载源';
-      lead.textContent = '固定源不可用，正在通过站点下载。';
-      show('已切换到站点，正在打开文件…');
-      setStep(2);
-      setTimeout(function () {
-        location.replace(tunnel + '/api/download/' + encodeURIComponent(id));
-      }, 600);
-      return;
-    }
-    fail('固定源和站点都不可用。', (reason || '请稍后重试；站点需要电脑开机并运行。'), 1,
-         '暂时无法下载', '文件暂时无法获取。');
-  }
-
   function load() {
     retry.style.display = 'none';
     progress.style.display = 'none';
@@ -339,7 +312,6 @@
     icon.innerHTML = DOWNLOAD_ICON;
     setStep(0);
 
-    var tunnelPromise = getTunnel();
     downloadFromRaw(RAW_BASE + encodeURIComponent(id) + '/', function (done, total, name) {
       setStep(done ? 2 : 1);
       if (done) {
@@ -349,7 +321,7 @@
         show('已获取 ' + done + ' / ' + total + ' 个分片，正在保存…');
       } else {
         title.textContent = '正在获取文件';
-        lead.textContent = '来自固定源文件源，无需站点电脑开机。';
+        lead.textContent = '来自公开文件源，无需服务器开机。';
         show('找到 ' + total + ' 个分片，正在下载…');
         progress.style.display = 'block';
       }
@@ -362,8 +334,15 @@
       setStep(2);
       saveBlob(res.blob, res.name || ('download-' + id));
     }).catch(function (e) {
-      var reason = (e && e.rawError && e.message) ? e.message : '固定源读取失败，请稍后重试';
-      tunnelPromise.then(function (tunnel) { fallback(tunnel, reason); });
+      var reason = (e && e.rawError && e.message) ? e.message : '文件源读取失败，请稍后重试';
+      if (reason.indexOf('404') >= 0) {
+        fail('该文件还没有同步到公开文件源。',
+             '需要服务器在线时先完成 Git 同步，之后这个链接即可正常使用。', 0,
+             '文件暂不可用', '分享链接有效，但文件本身尚未同步。');
+      } else {
+        fail(reason, '文件存放在公开 Git 仓库，稍后重试即可。', 1,
+             '暂时无法下载', '公开文件源暂时不可用，链接本身有效。');
+      }
     });
   }
 
